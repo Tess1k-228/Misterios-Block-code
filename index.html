@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Misterios Block 2026</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Misterios">
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen" style="position:fixed;inset:0;background:radial-gradient(circle at 50% 40%, #1a2230, #050810 80%);z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity 0.8s;">
+  <div style="font-size:2.2rem;font-weight:900;letter-spacing:5px;color:#c8d4e4;margin-bottom:6px;">MISTERIOS <span style="color:var(--accent);">BLOCK</span></div>
+  <div style="color:#4a5566;font-size:0.75rem;letter-spacing:3px;margin-bottom:36px;">ЗАГРУЗКА...</div>
+  <div style="width:min(70vw, 360px);height:10px;background:#0e1520;border-radius:20px;overflow:hidden;border:1px solid #2a3442;margin-bottom:12px;"><div id="loadingBar" style="height:100%;width:0%;background:linear-gradient(90deg, #3a5a8a, #6b8ab8, #3a5a8a);border-radius:20px;transition:width 0.15s linear;"></div></div>
+  <div id="loadingStatus" style="color:#6b8ab8;font-size:0.8rem;font-weight:600;">Инициализация...</div>
+  <div id="loadingPercent" style="color:#9aa7b8;font-size:1.1rem;font-weight:800;margin-top:4px;">0%</div>
+</div>
+
+<div class="game-wrapper hidden" id="gameWrapper">
+  <div class="top-bar">
+    <div class="game-title-large" id="secretLogo">MISTERIOS <span class="accent">BLOCK</span></div>
+    <button class="burger-btn" id="burgerBtn" aria-label="Меню"><span></span><span></span><span></span></button>
+    <nav class="nav-menu" id="navMenu">
+      <button class="nav-item active" data-tab="play"><span class="nav-icon">▣</span><span>Игра</span></button>
+      <button class="nav-item" data-tab="pet"><span class="nav-icon">🐱</span><span>Питомец</span></button>
+      <button class="nav-item" data-tab="season"><span class="nav-icon">🏆</span><span>Сезон</span></button>
+      <button class="nav-item" data-tab="quests"><span class="nav-icon">▤</span><span>Задания</span></button>
+      <button class="nav-item" data-tab="achievements"><span class="nav-icon">★</span><span>Награды</span></button>
+      <button class="nav-item" data-tab="shop"><span class="nav-icon">▲</span><span>Магазин</span></button>
+      <button class="nav-item" data-tab="stats"><span class="nav-icon">▥</span><span>Статы</span></button>
+      <button class="nav-item" data-tab="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
+    </nav>
+  </div>
+
+  <!-- КАРТОЧКА ИГРОКА -->
+  <div class="player-card">
+    <div class="player-row">
+      <div class="player-avatar">MB<div class="level-badge" id="levelBadge">1</div></div>
+      <div class="player-info">
+        <div class="player-name-row">
+          <div class="player-name" id="playerName">Игрок</div>
+          <div class="player-rank" id="playerRank">НОВИЧОК</div>
+        </div>
+        <div class="xp-bar-wrap"><div class="xp-bar" id="xpBar"></div></div>
+        <div class="xp-text"><span id="xpText">0 / 100 XP</span><span id="xpNext">до ур. 2</span></div>
+      </div>
+    </div>
+    <div class="currency-row">
+      <div class="curr-item"><span class="icon">◆</span><span class="val" id="silverDisplay">0</span></div>
+      <div class="curr-item"><span class="icon">●</span><span class="val" id="scoreDisplay">0</span></div>
+      <div class="curr-item" id="doubleSilverBadge" style="display:none;background:linear-gradient(145deg,#f7d44a,#d4a017);color:#1a2029;font-weight:900;">🎉 ×2</div>
+    </div>
+  </div>
+
+  <!-- ИГРА -->
+  <div class="tab-content active" id="tab-play">
+    <div class="row-buttons">
+      <button class="tab-btn-row" id="exchangeBtn"><span class="tab-icon">⇄</span>Обмен</button>
+      <button class="tab-btn-row" id="gamesBtn"><span class="tab-icon">⚔</span>Режимы</button>
+    </div>
+    
+    <div id="campaignUI" class="campaign-ui" style="display: none;">
+      <div class="campaign-text">Уровень: <span id="campaignLevel">1</span></div>
+      <div class="campaign-timer">⏱ <span id="campaignTimer">15</span> сек</div>
+      <div class="campaign-goal">Цель: <span id="campaignGoal">5</span> линий</div>
+    </div>
+
+    <div style="width:100%;margin-bottom:8px;">
+      <button id="luckyWheelBtn" class="btn-cancel" style="width:100%;background:linear-gradient(145deg,#f7d44a,#d4a017);color:#1a2029;font-weight:900;padding:10px;border-radius:10px;">
+        🎰 Крутка удачи (1 раз в день)
+      </button>
+    </div>
+    <div class="board-tools">
+      <button class="board-tool-btn" id="undoBtn" disabled>↶ Отмена</button>
+      <button class="board-tool-btn" id="hintBtn">◈ Подсказка</button>
+      <button class="board-tool-btn" id="zenBtn">🧘 Zen</button>
+    </div>
+    <div class="board-container"><div class="grid" id="grid"></div></div>
+    <div id="zenActiveBadge" style="display:none;text-align:center;margin-top:6px;color:#9cc4ff;font-weight:800;font-size:0.8rem;">🧘 Zen-режим активен (без таймера)</div>
+    
+    <div id="blockblastPieces" style="display:none; width:100%; justify-content:space-between; gap:10px; margin-top:15px; padding:10px; background:rgba(20,26,36,0.7); border-radius:12px; border:1px solid #4a5566;"></div>
+  </div>
+
+  <!-- ПИТОМЕЦ -->
+  <div class="tab-content" id="tab-pet">
+    <div class="section">
+      <div class="section-title">🐱 ПИТОМЕЦ</div>
+      <div class="pet-tab-card">
+        <div class="pet-tab-avatar" id="petAvatar">🐱</div>
+        <div class="pet-tab-name" id="petNameLabel">Дипси</div>
+        <div class="pet-tab-level" id="petLevelLabel">Ур. 1</div>
+        <div class="pet-tab-mood" id="petMood">Дипси мурлычет 🐾</div>
+        <div class="pet-tab-xp-wrap"><div class="pet-tab-xp-bar" id="petXpBar"></div></div>
+        <div class="pet-tab-xp-text"><span id="petXpText">0 / 100 XP</span><span id="petNextLevel">до ур. 2</span></div>
+        <button class="pet-feed-btn-large" id="petFeedBtn">🍖 Покормить (10 ◆)</button>
+        <div class="pet-stats-grid">
+          <div class="pet-stat-box"><div class="pet-stat-label">Покормлена</div><div class="pet-stat-value" id="petFedCount">0</div></div>
+          <div class="pet-stat-box"><div class="pet-stat-label">Уровень</div><div class="pet-stat-value" id="petLevelValue">1</div></div>
+        </div>
+        <div style="margin-top:12px;width:100%;text-align:center;font-size:0.75rem;color:#8a94a4;">
+          Пассив: <b id="petPassiveText" style="color:#f7d44a;">+1 ◆ / мин</b>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">🐾 МОИ ПИТОМЦЫ</div>
+      <div id="petsList" class="pets-grid"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">✨ АКСЕССУАРЫ</div>
+      <div id="accessoriesList"></div>
+    </div>
+  </div>
+
+  <!-- СЕЗОН -->
+  <div class="tab-content" id="tab-season">
+    <div class="section">
+      <div class="section-title">🏆 ЗАЛ СЛАВЫ</div>
+      <div class="ach-categories" id="leaderboardTabs" style="margin-bottom: 12px;">
+        <button class="ach-cat-btn active" data-lb="all">🌍 Общий</button>
+        <button class="ach-cat-btn" data-lb="battle">⚔ Бои</button>
+        <button class="ach-cat-btn" data-lb="campaign">🏆 Кампания</button>
+      </div>
+      <div id="leaderboardList" class="leaderboard-list"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">📜 ИСТОРИЯ МАТЧЕЙ</div>
+      <div id="matchHistoryList" class="leaderboard-list"></div>
+    </div>
+  </div>
+
+  <!-- ЗАДАНИЯ -->
+  <div class="tab-content" id="tab-quests">
+    <div class="section">
+      <div class="section-title">🎯 МЕГА-ЧЕЛЛЕНДЖ ДНЯ</div>
+      <div id="megaChallengeBox" class="quest-item" style="flex-direction:column;align-items:stretch;gap:8px;"></div>
+    </div>
+    <div class="section"><div class="section-title">▤ ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</div><div id="dailyQuests"></div></div>
+    <div class="section"><div class="section-title">◆ ДОЛГОСРОЧНЫЕ ЗАДАНИЯ</div><div id="longQuests"></div></div>
+  </div>
+
+  <!-- ДОСТИЖЕНИЯ -->
+  <div class="tab-content" id="tab-achievements">
+    <div class="section">
+      <div class="section-title">★ ДОСТИЖЕНИЯ <span id="achCounter" style="color:#8a94a4;font-size:0.7rem;font-weight:600;">0 / 250</span></div>
+      <div id="achCategories" class="ach-categories"></div>
+      <div id="achGrid"></div>
+    </div>
+  </div>
+
+  <!-- МАГАЗИН -->
+  <div class="tab-content" id="tab-shop">
+    <div class="section"><div class="section-title">▲ УЛУЧШЕНИЯ</div><div id="shopList"></div></div>
+    <div class="section"><div class="section-title">🐾 ПИТОМЦЫ</div><div id="petsShopList"></div></div>
+  </div>
+
+  <!-- СТАТЫ -->
+  <div class="tab-content" id="tab-stats"><div class="section"><div class="section-title">▥ СТАТИСТИКА</div><div id="statsGrid"></div></div></div>
+
+  <!-- НАСТРОЙКИ -->
+  <div class="tab-content" id="tab-settings">
+  <div class="section">
+    <div class="section-title">⚙ НАСТРОЙКИ</div>
+
+    <div class="settings-block">
+      <div class="settings-row">
+        <span class="settings-label">Звуковые эффекты</span>
+        <input type="checkbox" id="soundToggle" class="settings-checkbox" checked>
+      </div>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">👤 ИМЯ ИГРОКА</div>
+      <div class="input-row" style="display:flex;gap:8px;">
+        <input type="text" id="nicknameInput" placeholder="Введи свой ник..." maxlength="15" class="text-input" style="margin-bottom:0;">
+        <button id="saveNicknameBtn" class="btn-cancel btn-compact" style="flex:0;padding:0 15px;margin:0;">Сохранить</button>
+      </div>
+      <div id="nicknameMsg" style="font-size:0.75rem;margin-top:5px;color:#f7d44a;min-height:1rem;"></div>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">🔗 ПРИВЯЗКА TELEGRAM</div>
+      <div class="settings-col" style="display:flex;flex-direction:column;gap:8px;">
+        <button id="generateIdBtn" class="btn-cancel" style="background:#2AABEE;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;width:100%;">
+          🆔 Получить мой ID
+        </button>
+        <div id="myIdContainer" style="display:none;background:#1e242e;padding:10px;border-radius:8px;text-align:center;border:1px solid #4a5566;">
+          <div style="font-size:0.7rem;color:#8a94a4;margin-bottom:4px;">Твой код для бота:</div>
+          <div id="myIdDisplay" style="font-size:1.1rem;font-weight:900;color:#f7d44a;letter-spacing:2px;user-select:all;"></div>
+        </div>
+        <button id="openBotBtn" class="btn-cancel" style="background:#2AABEE;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;width:100%;">
+          ✈️ Открыть бота в Telegram
+        </button>
+        <div style="font-size:0.7rem;color:#8a94a4;margin-top:5px;text-align:center;">Введи код, который выдал бот:</div>
+        <input type="text" id="playerPromoId" placeholder="MB-XXXX" class="text-input" style="text-align:center;font-weight:bold;margin-bottom:0;text-transform:uppercase;">
+        <button id="savePromoIdBtn" class="btn-cancel" style="width:100%;padding:10px;border-radius:8px;font-weight:bold;">✅ Привязать</button>
+      </div>
+      <div id="promoLinkStatus" style="font-size:0.75rem;margin-top:8px;color:#f7d44a;text-align:center;min-height:1rem;"></div>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">🔐 СЕКРЕТНЫЙ КОД</div>
+      <div class="input-row" style="display:flex;gap:8px;">
+        <input type="text" id="adminCodeInput" placeholder="Введите код..." class="text-input" style="margin-bottom:0;">
+        <button id="adminCodeBtn" class="btn-cancel btn-compact" style="flex:0;padding:0 15px;margin:0;">Ввод</button>
+      </div>
+      <div id="adminMsg" style="font-size:0.75rem;margin-top:5px;color:#f7d44a;min-height:1rem;"></div>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">💾 ЭКСПОРТ / ИМПОРТ СЕЙВА</div>
+      <button id="exportSaveBtn" class="btn-cancel" style="width:100%;padding:10px;border-radius:8px;font-weight:bold;margin-bottom:8px;">
+        📤 Экспорт сейва (копировать)
+      </button>
+      <button id="importSaveBtn" class="btn-cancel" style="width:100%;padding:10px;border-radius:8px;font-weight:bold;margin-bottom:8px;">
+        📥 Импорт сейва (вставить)
+      </button>
+      <textarea id="saveTextarea" class="text-input" placeholder="Сюда вставь строку сейва..." style="min-height:60px;font-size:0.7rem;display:none;"></textarea>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">📲 УСТАНОВКА</div>
+      <button id="installPwaBtn" class="btn-cancel" style="display:none;width:100%;background:#2AABEE;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;">
+        📲 Установить приложение
+      </button>
+      <div style="font-size:0.7rem;color:#8a94a4;margin-top:5px;text-align:center;">
+        Добавь игру на рабочий стол (PWA)
+      </div>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">🔔 УВЕДОМЛЕНИЯ</div>
+      <button id="enablePushBtn" class="btn-cancel" style="width:100%;padding:10px;border-radius:8px;font-weight:bold;">
+        🔔 Включить напоминания
+      </button>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">👨‍💻 РАЗРАБОТЧИКИ</div>
+      <div style="display:flex;justify-content:space-between;background:rgba(20,26,36,0.6);border:1px solid #3a4456;border-radius:10px;padding:10px;margin-bottom:8px;">
+        <span style="color:#e8edf4;font-weight:700;">Tess1k</span><span style="color:#8a94a4;font-size:0.75rem;">Главный разработчик</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;background:rgba(20,26,36,0.6);border:1px solid #3a4456;border-radius:10px;padding:10px;">
+        <span style="color:#6b8ab8;font-weight:700;">Дипси</span><span style="color:#8a94a4;font-size:0.75rem;">Кошкодевочка-помощник</span>
+      </div>
+    </div>
+
+    <div class="settings-block">
+      <div class="section-title" style="font-size:0.75rem;">⚠️ ОПАСНАЯ ЗОНА</div>
+      <button id="resetProgressBtn" class="btn-cancel" style="width:100%;background:#4a2020;color:#ffb0b0;border:1px solid #ff4d4d;padding:10px;border-radius:8px;font-weight:bold;">
+        🗑 Сбросить весь прогресс
+      </button>
+      <div style="font-size:0.7rem;color:#ff8080;margin-top:5px;text-align:center;">
+        Это удалит уровень, серебро, скины, темы и привязку Telegram.
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- МОДАЛКИ -->
+<div class="panel-overlay" id="exchangeOverlay">
+  <div class="panel">
+    <div class="panel-title">Обмен очков</div>
+    <div class="panel-subtitle">10 очков = 1 серебро</div>
+    <input type="number" class="text-input" id="exchangeInput" placeholder="Сколько очков?">
+    <div class="panel-actions"><button class="btn-cancel" id="exchangeCancel">Отмена</button><button class="btn-cancel" id="exchangeConfirm" style="background:#5a7a66;">Обменять</button></div>
+  </div>
+</div>
+
+<div class="panel-overlay" id="gamesOverlay">
+  <div class="panel">
+    <div class="panel-title">Режимы</div>
+    <div class="game-mode-card" data-mode="competition"><div class="game-mode-icon">⚔</div><div class="game-mode-info"><div class="game-mode-name">Соревнование</div><div class="game-mode-desc">60 секунд против бота</div></div></div>
+    <div class="game-mode-card" data-mode="sprint"><div class="game-mode-icon">⚡</div><div class="game-mode-info"><div class="game-mode-name">Спринт</div><div class="game-mode-desc">30 секунд хардкора</div></div></div>
+    <div class="game-mode-card" data-mode="campaign"><div class="game-mode-icon">🏆</div><div class="game-mode-info"><div class="game-mode-name">Кампания</div><div class="game-mode-desc">Собирай линии на время</div></div></div>
+    <div class="game-mode-card" data-mode="blockblast"><div class="game-mode-icon">🧩</div><div class="game-mode-info"><div class="game-mode-name">Классика</div><div class="game-mode-desc">Ставь фигуры, собирай линии</div></div></div>
+    <div class="game-mode-card" data-mode="zen"><div class="game-mode-icon">🧘</div><div class="game-mode-info"><div class="game-mode-name">Zen</div><div class="game-mode-desc">Без таймера, без бота</div></div></div>
+    <div class="panel-actions"><button class="btn-cancel" id="gamesClose">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="panel-overlay" id="battleOverlay">
+  <div class="panel" style="width: 95vw; max-width: 500px; padding: 15px;">
+    <div class="panel-title" id="battleTitle" style="margin-bottom:5px;">БОЙ</div>
+    <div style="text-align:center;font-size:1.8rem;font-weight:900;color:#f7d44a;margin-bottom:10px;" id="battleTimer">60</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:15px;font-size:1.1rem;font-weight:800;">
+      <span>Ты: <b id="battlePlayerScore" style="color:#9cc4ff;">0</b></span>
+      <span>Бот: <b id="battleBotScore" style="color:#ff9ccc;">0</b></span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="border:2px solid #6a7488;padding:8px;border-radius:12px;background:rgba(0,0,0,0.2);">
+        <div style="text-align:center;font-size:0.8rem;margin-bottom:5px;color:#b8bcc4;font-weight:800;">ТЫ</div>
+        <div id="playerMiniGrid" class="mini-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;aspect-ratio:1/1;"></div>
+      </div>
+      <div style="border:2px solid #8a6a8a;padding:8px;border-radius:12px;background:rgba(0,0,0,0.2);">
+        <div style="text-align:center;font-size:0.8rem;margin-bottom:5px;color:#b8bcc4;font-weight:800;">БОТ</div>
+        <div id="botMiniGrid" class="mini-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;aspect-ratio:1/1;"></div>
+      </div>
+    </div>
+    <div class="panel-actions" style="margin-top:20px;"><button class="btn-cancel" id="battleExit" style="padding:15px;">Выйти</button></div>
+  </div>
+</div>
+
+<div class="panel-overlay" id="resultOverlay">
+  <div class="panel" style="text-align:center;">
+    <div id="resultTitle" class="panel-title">ПОБЕДА</div>
+    <div id="resultStats" style="margin:15px 0;color:#b8bcc4;"></div>
+    <button class="btn-cancel" id="resultClose" style="width:100%;">ОК</button>
+  </div>
+</div>
+
+<div class="panel-overlay" id="luckyOverlay">
+  <div class="panel" style="text-align:center;">
+    <div class="panel-title" id="luckyTitle">Крутка удачи</div>
+    <div id="luckyResult" style="font-size:1.5rem;font-weight:900;color:#f7d44a;margin:20px 0;min-height:2rem;"></div>
+    <div id="luckyDesc" style="color:#8a94a4;font-size:0.85rem;margin-bottom:15px;"></div>
+    <button class="btn-cancel" id="luckySpin" style="width:100%;background:linear-gradient(145deg,#f7d44a,#d4a017);color:#1a2029;font-weight:900;padding:12px;border-radius:10px;">Крутить!</button>
+    <button class="btn-cancel" id="luckyClose" style="width:100%;margin-top:8px;">Закрыть</button>
+  </div>
+</div>
+
+<script src="script.js" defer></script>
+<script src="additions.js" defer></script>
+</body>
+</html>
